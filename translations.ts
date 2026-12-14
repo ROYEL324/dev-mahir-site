@@ -1,0 +1,156 @@
+import type { AppLanguage, ThemePreset } from '../types';
+
+export interface ThemeMeta {
+  id: ThemePreset;
+  nameEn: string;
+  nameBn: string;
+  swatch: string;
+  mode: 'dark' | 'light';
+}
+
+export const THEME_PRESETS: ThemeMeta[] = [
+  { id: 'glass-purple', nameEn: 'Cosmic Violet Glass', nameBn: 'কসমিক ভায়োলেট গ্লাস', swatch: 'from-violet-600 to-indigo-600', mode: 'dark' },
+  { id: 'midnight-blue', nameEn: 'Midnight Cobalt', nameBn: 'মিডনাইট কোবাল্ট', swatch: 'from-blue-600 to-sky-500', mode: 'dark' },
+  { id: 'luxury-silver', nameEn: 'Luxury Silver Light', nameBn: 'লাক্সারি সিলভার লাইট', swatch: 'from-slate-200 to-indigo-500', mode: 'light' },
+  { id: 'emerald-obsidian', nameEn: 'Emerald Obsidian', nameBn: 'এমেরাল্ড অবসিডিয়ান', swatch: 'from-emerald-500 to-teal-600', mode: 'dark' },
+  { id: 'sunset-rose', nameEn: 'Sunset Crimson Rose', nameBn: 'সানসেট রোজ গ্লো', swatch: 'from-rose-500 to-orange-500', mode: 'dark' },
+  { id: 'champagne-gold', nameEn: 'Royal Gold Obsidian', nameBn: 'রয়াল গোল্ড ডার্ক', swatch: 'from-amber-400 to-yellow-600', mode: 'dark' },
+  { id: 'arctic-frost', nameEn: 'Arctic Frost Clean', nameBn: 'আর্কটিক ফ্রস্ট লাইট', swatch: 'from-cyan-400 to-blue-500', mode: 'light' },
+  { id: 'crimson-carbon', nameEn: 'Crimson Carbon Studio', nameBn: 'ক্রিমসন কার্বন স্টুডিও', swatch: 'from-red-600 to-zinc-800', mode: 'dark' },
+];
+
+export const TRANSLATIONS = {
+  en: {
+    home: 'Home',
+    catalog: 'Catalog',
+    freeAndAds: 'Free & Ads',
+    deposit: 'Deposit',
+    wallet: 'Wallet',
+    myPurchases: 'My Purchases',
+    myProfile: 'My Profile',
+    referrals: 'Referrals',
+    support: 'Support',
+    adminPanel: 'Admin Studio',
+    signIn: 'Sign In',
+    signOut: 'Sign Out',
+    installApp: 'Install App',
+    offlineNotice: 'You are currently offline. Cached storefront items remain available.',
+    walletBalance: 'Wallet Balance',
+    viewDetails: 'View Details',
+    buyNow: 'Buy Now',
+    freeClaim: 'Free Claim',
+    watchAdsUnlock: 'Watch Ads to Unlock',
+    owned: 'Owned / Unlocked',
+    welcomeBack: 'Welcome back',
+    myProfileTitle: 'My Profile & Account Studio',
+    emailVerified: 'Verified Account',
+    emailUnverified: 'Verify Email',
+    memberId: 'Member ID',
+    roleAdmin: 'Administrator',
+    roleModerator: 'Moderator',
+    roleMember: 'Verified Member',
+    themeGalleryTitle: 'UI Design & Color Theme Gallery',
+    languageLabel: 'Interface Language',
+    allHistory: 'All Financial History',
+    totalDeposited: 'Total Deposited',
+    totalSpent: 'Total Spent',
+    depositBonuses: 'Deposit Bonuses',
+    referralIncome: 'Referral Earned',
+    searchPlaceholder: 'Search products, prompts, APKs...',
+    depositBonusActive: 'Active Deposit Bonus',
+    depositBonusRuleText: 'Deposit at least ৳{min} and get +{percent}% instant bonus!',
+    depositAmountLabel: 'Deposit Amount (BDT)',
+    estimatedBonus: 'Instant Bonus',
+    totalWalletCredit: 'Total Wallet Credit',
+    continueToPayment: 'Continue to Payment',
+    selectGateway: 'Select Automated Payment Gateway',
+    downloadOfficialApk: 'Download Android APK',
+    installWebApp: 'Install Web App (PWA)',
+    iosInstallGuide: 'iPhone / iPad Safari Guide: Tap Share -> Add to Home Screen',
+    appInstalled: 'Installed as App',
+    featuredProducts: 'Featured Releases',
+    trendingProducts: 'Trending Now',
+    browseCatalog: 'Browse Full Catalog',
+    noTransactions: 'No financial records found yet.',
+    filterAll: 'All Records',
+    filterDeposits: 'Deposits',
+    filterBonuses: 'Bonuses',
+    filterPurchases: 'Purchases',
+    filterReferrals: 'Referrals',
+    filterWithdrawals: 'Withdrawals',
+    adminWorkspaceSubtitle: 'Full Commerce, Multi-Gateway, Bonus & App Release Studio',
+  },
+  bn: {
+    home: 'হোম',
+    catalog: 'প্রোডাক্টস',
+    freeAndAds: 'ফ্রি ও অ্যাডস',
+    deposit: 'ডিপোজিট',
+    wallet: 'ওয়ালেট',
+    myPurchases: 'আমার কেনাকাটা',
+    myProfile: 'আমার প্রোফাইল',
+    referrals: 'রেফারেল',
+    support: 'সাপোর্ট',
+    adminPanel: 'অ্যাডমিন স্টুডিও',
+    signIn: 'সাইন ইন',
+    signOut: 'লগ আউট',
+    installApp: 'অ্যাপ ইনস্টল',
+    offlineNotice: 'আপনি এখন অফলাইনে আছেন। সেভ করা তথ্য দেখা যাচ্ছে।',
+    walletBalance: 'ওয়ালেট ব্যালেন্স',
+    viewDetails: 'বিস্তারিত দেখুন',
+    buyNow: 'এখনই কিনুন',
+    freeClaim: 'ফ্রি নিন',
+    watchAdsUnlock: 'অ্যাড দেখে আনলক',
+    owned: 'কেনা হয়েছে',
+    welcomeBack: 'স্বাগতম',
+    myProfileTitle: 'আমার প্রোফাইল ও অ্যাকাউন্ট স্টুডিও',
+    emailVerified: 'ভেরিফায়েড অ্যাকাউন্ট',
+    emailUnverified: 'ইমেইল ভেরিফাই করুন',
+    memberId: 'মেম্বার আইডি',
+    roleAdmin: 'অ্যাডমিনিস্ট্রেটর',
+    roleModerator: 'মডারেটর',
+    roleMember: 'মেম্বার',
+    themeGalleryTitle: 'ইউআই ডিজাইন ও থিম গ্যালারি',
+    languageLabel: 'ওয়েবসাইটের ভাষা',
+    allHistory: 'সকল লেনদেনের ইতিহাস',
+    totalDeposited: 'মোট ডিপোজিট',
+    totalSpent: 'মোট খরচ',
+    depositBonuses: 'ডিপোজিট বোনাস',
+    referralIncome: 'রেফারেল আয়',
+    searchPlaceholder: 'প্রোডাক্ট, প্রম্পট বা APK খুঁজুন...',
+    depositBonusActive: 'চলমান ডিপোজিট বোনাস অফার',
+    depositBonusRuleText: 'কমপক্ষে ৳{min} ডিপোজিট করলেই পাচ্ছেন +{percent}% ইনস্ট্যান্ট বোনাস!',
+    depositAmountLabel: 'ডিপোজিটের পরিমাণ (টাকা)',
+    estimatedBonus: 'বোনাস পাবেন',
+    totalWalletCredit: 'ওয়ালেটে মোট যুক্ত হবে',
+    continueToPayment: 'পেমেন্টে এগিয়ে যান',
+    selectGateway: 'অটোমেটেড পেমেন্ট গেটওয়ে নির্বাচন করুন',
+    downloadOfficialApk: 'অফিশিয়াল Android APK ডাউনলোড করুন',
+    installWebApp: 'ওয়েব অ্যাপ (PWA) ইনস্টল করুন',
+    iosInstallGuide: 'iPhone/iPad Safari গাইড: Share বাটনে ট্যাপ করে Add to Home Screen চাপুন',
+    appInstalled: 'অ্যাপ ইনস্টল করা আছে',
+    featuredProducts: 'ফিচার্ড ডিজিটাল প্রোডাক্ট',
+    trendingProducts: 'জনপ্রিয় প্রোডাক্ট',
+    browseCatalog: 'সব প্রোডাক্ট দেখুন',
+    noTransactions: 'এখনও কোনো লেনদেনের ইতিহাস নেই।',
+    filterAll: 'সব লেনদেন',
+    filterDeposits: 'ডিপোজিট',
+    filterBonuses: 'বোনাস',
+    filterPurchases: 'কেনাকাটা',
+    filterReferrals: 'রেফারেল',
+    filterWithdrawals: 'উইথড্র',
+    adminWorkspaceSubtitle: 'সম্পূর্ণ কমার্স, গেটওয়ে, ডিপোজিট বোনাস ও অ্যাপ কন্ট্রোল স্টুডিও',
+  },
+} as const;
+
+export type TranslationKey = keyof typeof TRANSLATIONS.en;
+
+export function translate(lang: AppLanguage, key: TranslationKey, vars?: Record<string, string | number>): string {
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  let str: string = dict[key] || TRANSLATIONS.en[key] || key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replaceAll(`{${k}}`, String(v));
+    }
+  }
+  return str;
+}

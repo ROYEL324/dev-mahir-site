@@ -1,0 +1,265 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic marketplace product category managed by administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nameBn": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 400 },
+        "descriptionBn": { "type": "string", "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public catalog metadata for digital products (private prompts and files stored strictly server-side)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleBn": { "type": "string", "maxLength": 200 },
+        "projectName": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9_\\-]+$" },
+        "shortDescription": { "type": "string", "minLength": 4, "maxLength": 280 },
+        "shortDescriptionBn": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 6000 },
+        "descriptionBn": { "type": "string", "maxLength": 8000 },
+        "descriptionSections": { "type": "array" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "productType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "bannerImageUrl": { "type": "string", "maxLength": 1000 },
+        "galleryImages": { "type": "array" },
+        "demoVideoUrl": { "type": "string", "maxLength": 1000 },
+        "version": { "type": "string", "maxLength": 40 },
+        "fileSize": { "type": "string", "maxLength": 40 },
+        "compatibility": { "type": "string", "maxLength": 200 },
+        "compatibilityBn": { "type": "string", "maxLength": 300 },
+        "instructions": { "type": "string", "maxLength": 3000 },
+        "instructionsBn": { "type": "string", "maxLength": 4000 },
+        "regularPrice": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "isFree": { "type": "boolean" },
+        "adUnlockEnabled": { "type": "boolean" },
+        "requiredAdViews": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "recommended": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "salesCount": { "type": "number" },
+        "hasDeliverable": { "type": "boolean" },
+        "deliverableLabel": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "shortDescription", "description", "categoryId", "categoryName", "productType", "regularPrice", "discountPrice", "isFree", "adUnlockEnabled", "requiredAdViews", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User non-PII profile document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "preferredTheme": { "type": "string", "enum": ["glass-purple", "midnight-blue", "luxury-silver", "emerald-obsidian", "sunset-rose", "champagne-gold", "arctic-frost", "crimson-carbon"] },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "accountId", "displayName", "preferredTheme", "referralCode", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for user contact details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "emailVerified": { "type": "boolean" },
+        "phone": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global storefront configuration editable by administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteName": { "type": "string", "maxLength": 80 },
+        "domain": { "type": "string", "maxLength": 120 },
+        "currencySymbol": { "type": "string", "maxLength": 8 },
+        "defaultTheme": { "type": "string", "enum": ["glass-purple", "midnight-blue", "luxury-silver", "emerald-obsidian", "sunset-rose", "champagne-gold", "arctic-frost", "crimson-carbon"] },
+        "heroHeadline": { "type": "string", "maxLength": 160 },
+        "heroHeadlineBn": { "type": "string", "maxLength": 220 },
+        "heroDescription": { "type": "string", "maxLength": 400 },
+        "heroDescriptionBn": { "type": "string", "maxLength": 600 },
+        "heroBannerUrl": { "type": "string", "maxLength": 1000 },
+        "heroCtaText": { "type": "string", "maxLength": 60 },
+        "heroCtaTextBn": { "type": "string", "maxLength": 80 },
+        "featuredProductId": { "type": "string", "maxLength": 128 },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string", "maxLength": 200 },
+        "announcementTextBn": { "type": "string", "maxLength": 300 },
+        "popupEnabled": { "type": "boolean" },
+        "popupTitle": { "type": "string", "maxLength": 120 },
+        "popupTitleBn": { "type": "string", "maxLength": 160 },
+        "popupDescription": { "type": "string", "maxLength": 400 },
+        "popupDescriptionBn": { "type": "string", "maxLength": 600 },
+        "popupImageUrl": { "type": "string", "maxLength": 1000 },
+        "popupFrequencyHours": { "type": "number" },
+        "telegramUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "supportTelegram": { "type": "string", "maxLength": 300 },
+        "footerText": { "type": "string", "maxLength": 300 },
+        "footerTextBn": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "siteName", "domain", "currencySymbol", "defaultTheme", "heroHeadline", "updatedAt"]
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "description": "Publicly visible deposit instructions and limits for configured gateways",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "mode": { "type": "string", "enum": ["manual", "gateway"] },
+        "merchantNumber": { "type": "string", "maxLength": 80 },
+        "minDeposit": { "type": "number" },
+        "maxDeposit": { "type": "number" },
+        "instructions": { "type": "string", "maxLength": 1000 },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "provider", "mode", "minDeposit", "maxDeposit", "instructions", "isActive", "order", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Ad network configuration and rewarded unlock campaigns",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "maxLength": 60 },
+        "placement": { "type": "string", "enum": ["homepage", "listing", "details", "free_section", "reward_center"] },
+        "adFormat": { "type": "string", "enum": ["banner", "native", "rewarded"] },
+        "adUnitId": { "type": "string", "maxLength": 160 },
+        "supportsRewarded": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "dailyUserLimit": { "type": "number" },
+        "rewardAmountBdt": { "type": "number" },
+        "frequencySeconds": { "type": "number" },
+        "eligibleProductIds": { "type": "array" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerName", "placement", "adFormat", "supportsRewarded", "isActive", "dailyUserLimit", "rewardAmountBdt", "frequencySeconds", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 2, "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "userId", "userName", "rating", "comment", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User and system notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["purchase", "deposit", "referral", "product", "announcement"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace product categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public product catalog metadata"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User public profile preferences"
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "User isolated PII record"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UIDs"
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Storefront appearance, social links, popup, and support config"
+    },
+    "/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethod" },
+      "description": "Public deposit method configuration"
+    },
+    "/adCampaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Configured advertising networks and rewarded campaigns"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Product customer reviews"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User and broadcast notifications"
+    }
+  }
+}

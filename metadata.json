@@ -1,0 +1,8 @@
+{
+  "name": "DEVELOPER MAHIR",
+  "description": "Premium digital commerce marketplace for Android APKs, AI Studio Master Prompts, HTML templates, source code, scripts, and developer tools at dev-mahir.site.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

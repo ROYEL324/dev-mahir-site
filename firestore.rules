@@ -1,0 +1,449 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Helpers
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'md01890816744@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints
+    // =========================================================================
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'order', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'nameBn', 'slug', 'description', 'descriptionBn', 'imageUrl', 'order', 'isActive', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidString(data.name, 2, 80) &&
+        isValidOptionalString(data, 'nameBn', 120) &&
+        isValidString(data.slug, 2, 80) &&
+        data.slug.matches('^[a-z0-9_\\-]+$') &&
+        isValidOptionalString(data, 'description', 400) &&
+        isValidOptionalString(data, 'descriptionBn', 600) &&
+        isValidOptionalString(data, 'imageUrl', 1000) &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'slug', 'shortDescription', 'description',
+          'categoryId', 'categoryName', 'productType', 'regularPrice',
+          'discountPrice', 'isFree', 'adUnlockEnabled', 'requiredAdViews',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'titleBn', 'projectName', 'slug',
+          'shortDescription', 'shortDescriptionBn', 'description', 'descriptionBn',
+          'descriptionSections', 'categoryId', 'categoryName', 'productType',
+          'thumbnailUrl', 'bannerImageUrl', 'galleryImages', 'demoVideoUrl',
+          'version', 'fileSize', 'compatibility', 'compatibilityBn',
+          'instructions', 'instructionsBn', 'regularPrice',
+          'discountPrice', 'isFree', 'adUnlockEnabled', 'requiredAdViews', 'status',
+          'featured', 'trending', 'bestSeller', 'recommended',
+          'rating', 'reviewCount', 'salesCount', 'hasDeliverable',
+          'deliverableLabel', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.title, 2, 140) &&
+        isValidOptionalString(data, 'titleBn', 200) &&
+        isValidOptionalString(data, 'projectName', 100) &&
+        isValidString(data.slug, 2, 140) &&
+        data.slug.matches('^[a-z0-9_\\-]+$') &&
+        isValidString(data.shortDescription, 4, 280) &&
+        isValidOptionalString(data, 'shortDescriptionBn', 400) &&
+        isValidString(data.description, 4, 6000) &&
+        isValidOptionalString(data, 'descriptionBn', 8000) &&
+        (!('descriptionSections' in data) || (
+          data.descriptionSections is list &&
+          data.descriptionSections.size() <= 20 &&
+          (data.descriptionSections.size() == 0 || data.descriptionSections[0] is map)
+        )) &&
+        isValidId(data.categoryId) &&
+        isValidString(data.categoryName, 1, 80) &&
+        isValidString(data.productType, 1, 64) &&
+        isValidOptionalString(data, 'thumbnailUrl', 1000) &&
+        isValidOptionalString(data, 'bannerImageUrl', 1000) &&
+        (!('galleryImages' in data) || (
+          data.galleryImages is list &&
+          data.galleryImages.size() <= 12 &&
+          (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 1000))
+        )) &&
+        isValidOptionalString(data, 'demoVideoUrl', 1000) &&
+        isValidOptionalString(data, 'version', 40) &&
+        isValidOptionalString(data, 'fileSize', 40) &&
+        isValidOptionalString(data, 'compatibility', 200) &&
+        isValidOptionalString(data, 'compatibilityBn', 300) &&
+        isValidOptionalString(data, 'instructions', 3000) &&
+        isValidOptionalString(data, 'instructionsBn', 4000) &&
+        data.regularPrice is number && data.regularPrice >= 0 && data.regularPrice <= 1000000 &&
+        data.discountPrice is number && data.discountPrice >= 0 && data.discountPrice <= 1000000 &&
+        data.isFree is bool &&
+        data.adUnlockEnabled is bool &&
+        data.requiredAdViews is number && data.requiredAdViews >= 0 && data.requiredAdViews <= 50 &&
+        data.status in ['active', 'draft', 'archived'] &&
+        (!('featured' in data) || data.featured is bool) &&
+        (!('trending' in data) || data.trending is bool) &&
+        (!('bestSeller' in data) || data.bestSeller is bool) &&
+        (!('recommended' in data) || data.recommended is bool) &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+        (!('reviewCount' in data) || (data.reviewCount is number && data.reviewCount >= 0)) &&
+        (!('salesCount' in data) || (data.salesCount is number && data.salesCount >= 0)) &&
+        (!('hasDeliverable' in data) || data.hasDeliverable is bool) &&
+        isValidOptionalString(data, 'deliverableLabel', 120) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'accountId', 'displayName', 'preferredTheme', 'referralCode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'accountId', 'displayName', 'photoURL', 'preferredTheme', 'referralCode', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidString(data.accountId, 4, 32) &&
+        isValidString(data.displayName, 1, 100) &&
+        isValidOptionalString(data, 'photoURL', 1000) &&
+        data.preferredTheme in ['glass-purple', 'midnight-blue', 'luxury-silver', 'emerald-obsidian', 'sunset-rose', 'champagne-gold', 'arctic-frost', 'crimson-carbon'] &&
+        isValidString(data.referralCode, 4, 32) &&
+        data.referralCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'emailVerified', 'phone', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 254) &&
+        data.emailVerified is bool &&
+        isValidOptionalString(data, 'phone', 32) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 254) &&
+        isValidString(data.grantedBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['id', 'siteName', 'domain', 'currencySymbol', 'defaultTheme', 'heroHeadline', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'siteName', 'domain', 'currencySymbol', 'defaultTheme',
+          'heroHeadline', 'heroHeadlineBn', 'heroDescription', 'heroDescriptionBn',
+          'heroBannerUrl', 'heroCtaText', 'heroCtaTextBn',
+          'featuredProductId', 'announcementEnabled', 'announcementText', 'announcementTextBn',
+          'popupEnabled', 'popupTitle', 'popupTitleBn', 'popupDescription', 'popupDescriptionBn',
+          'popupImageUrl', 'popupFrequencyHours', 'telegramUrl', 'tiktokUrl', 'youtubeUrl',
+          'supportEmail', 'supportTelegram', 'footerText', 'footerTextBn', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.siteName, 1, 80) &&
+        isValidString(data.domain, 1, 120) &&
+        isValidString(data.currencySymbol, 1, 8) &&
+        data.defaultTheme in ['glass-purple', 'midnight-blue', 'luxury-silver', 'emerald-obsidian', 'sunset-rose', 'champagne-gold', 'arctic-frost', 'crimson-carbon'] &&
+        isValidString(data.heroHeadline, 2, 160) &&
+        isValidOptionalString(data, 'heroHeadlineBn', 220) &&
+        isValidOptionalString(data, 'heroDescription', 400) &&
+        isValidOptionalString(data, 'heroDescriptionBn', 600) &&
+        isValidOptionalString(data, 'heroBannerUrl', 1000) &&
+        isValidOptionalString(data, 'heroCtaText', 60) &&
+        isValidOptionalString(data, 'heroCtaTextBn', 80) &&
+        isValidOptionalString(data, 'featuredProductId', 128) &&
+        (!('announcementEnabled' in data) || data.announcementEnabled is bool) &&
+        isValidOptionalString(data, 'announcementText', 200) &&
+        isValidOptionalString(data, 'announcementTextBn', 300) &&
+        (!('popupEnabled' in data) || data.popupEnabled is bool) &&
+        isValidOptionalString(data, 'popupTitle', 120) &&
+        isValidOptionalString(data, 'popupTitleBn', 160) &&
+        isValidOptionalString(data, 'popupDescription', 400) &&
+        isValidOptionalString(data, 'popupDescriptionBn', 600) &&
+        isValidOptionalString(data, 'popupImageUrl', 1000) &&
+        (!('popupFrequencyHours' in data) || (data.popupFrequencyHours is number && data.popupFrequencyHours >= 0 && data.popupFrequencyHours <= 720)) &&
+        isValidOptionalString(data, 'telegramUrl', 300) &&
+        isValidOptionalString(data, 'tiktokUrl', 300) &&
+        isValidOptionalString(data, 'youtubeUrl', 300) &&
+        isValidOptionalString(data, 'supportEmail', 200) &&
+        isValidOptionalString(data, 'supportTelegram', 300) &&
+        isValidOptionalString(data, 'footerText', 300) &&
+        isValidOptionalString(data, 'footerTextBn', 400) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentMethod(data) {
+      return data.keys().hasAll(['id', 'name', 'provider', 'mode', 'minDeposit', 'maxDeposit', 'instructions', 'isActive', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'provider', 'mode', 'merchantNumber', 'minDeposit', 'maxDeposit', 'instructions', 'isActive', 'order', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidString(data.name, 1, 80) &&
+        isValidString(data.provider, 1, 40) &&
+        data.mode in ['manual', 'gateway'] &&
+        isValidOptionalString(data, 'merchantNumber', 80) &&
+        data.minDeposit is number && data.minDeposit >= 1 && data.minDeposit <= 1000000 &&
+        data.maxDeposit is number && data.maxDeposit >= data.minDeposit && data.maxDeposit <= 10000000 &&
+        isValidString(data.instructions, 1, 1000) &&
+        data.isActive is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.keys().hasAll([
+          'id', 'providerName', 'placement', 'adFormat', 'supportsRewarded',
+          'isActive', 'dailyUserLimit', 'rewardAmountBdt', 'frequencySeconds', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'providerName', 'placement', 'adFormat', 'adUnitId',
+          'supportsRewarded', 'isActive', 'dailyUserLimit', 'rewardAmountBdt',
+          'frequencySeconds', 'eligibleProductIds', 'startDate', 'endDate', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.providerName, 1, 60) &&
+        data.placement in ['homepage', 'listing', 'details', 'free_section', 'reward_center'] &&
+        data.adFormat in ['banner', 'native', 'rewarded'] &&
+        isValidOptionalString(data, 'adUnitId', 160) &&
+        data.supportsRewarded is bool &&
+        data.isActive is bool &&
+        data.dailyUserLimit is number && data.dailyUserLimit >= 0 && data.dailyUserLimit <= 100 &&
+        data.rewardAmountBdt is number && data.rewardAmountBdt >= 0 && data.rewardAmountBdt <= 500 &&
+        data.frequencySeconds is number && data.frequencySeconds >= 0 && data.frequencySeconds <= 86400 &&
+        (!('eligibleProductIds' in data) || (
+          data.eligibleProductIds is list &&
+          data.eligibleProductIds.size() <= 50 &&
+          (data.eligibleProductIds.size() == 0 || isValidId(data.eligibleProductIds[0]))
+        )) &&
+        isValidOptionalString(data, 'startDate', 40) &&
+        isValidOptionalString(data, 'endDate', 40) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['id', 'productId', 'userId', 'userName', 'rating', 'comment', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'productId', 'userId', 'userName', 'rating', 'comment', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.productId) &&
+        isValidId(data.userId) &&
+        data.userId == request.auth.uid &&
+        isValidString(data.userName, 1, 80) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isValidString(data.comment, 2, 800) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'message', 'type', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'title', 'message', 'type', 'isRead', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        isValidString(data.title, 2, 120) &&
+        isValidString(data.message, 2, 600) &&
+        data.type in ['purchase', 'deposit', 'referral', 'product', 'announcement'] &&
+        data.isRead is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Rules
+    // =========================================================================
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == categoryId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().id == productId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/categories/$(incoming().categoryId));
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /siteSettings/{settingId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming()) &&
+        incoming().id == settingId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /paymentMethods/{methodId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(methodId) && isValidPaymentMethod(incoming()) &&
+        incoming().id == methodId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(methodId) && isValidPaymentMethod(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(methodId);
+    }
+
+    match /adCampaigns/{campaignId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(campaignId) && isValidAdCampaign(incoming()) &&
+        incoming().id == campaignId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(campaignId) && isValidAdCampaign(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(campaignId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().accountId == existing().accountId &&
+        incoming().referralCode == existing().referralCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredTheme', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/info {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(userId);
+      }
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminRecord(incoming(), uid) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isVerifiedUser() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().id == reviewId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/products/$(incoming().productId));
+      allow update: if isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().productId == existing().productId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() || (
+            isVerifiedUser() &&
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment'])
+          )
+        );
+      allow delete: if isValidId(reviewId) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid)
+      );
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        isAdmin() || (isSignedIn() && (existing().userId == request.auth.uid || existing().userId == 'all'))
+      );
+      allow list: if isAdmin() || (
+        isSignedIn() && (resource.data.userId == request.auth.uid || resource.data.userId == 'all')
+      );
+      allow create: if isAdmin() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() || (
+            isSignedIn() &&
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+  }
+}
